@@ -1,6 +1,6 @@
-# My Robot Scored Zero. Then It Learned to Look.
+# See, Read, Act: Teaching a Robot Arm to Follow Plain English
 
-**How a simulated robot arm went from 0 of 5 to 18 of 20 tables, sorting cubes from a sentence, and every failure in between**
+**How reinforcement learning, a vision-language-action model and three rounds of training took a simulated UR5e from 0 of 5 to 18 of 20 unseen tables**
 
 ![The final model sorting a cube on a table it had never seen](media/vla3_success.gif)
 
