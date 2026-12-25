@@ -1,8 +1,8 @@
-# See, Read, Act: Teaching a Robot Arm to Sort Coloured Cubes into the Right Bins
+# See, Read, Act: Teaching a Robot Arm to Sort Coloured Cubes with Imitation Learning
 
 **How reinforcement learning, a vision-language-action model and three rounds of training took a simulated UR5e from 0 of 5 to 18 of 20 unseen scenarios**
 
-![The final model sorting a cube on a scenario it had never seen](media/vla3_success.gif)
+![The final model sorting a cube in a scenario it had never seen](media/vla3_success.gif)
 
 *Left: the simulated robot. Right: what its wrist camera sees. The coloured boxes are drawn for viewers only. The model gets plain images.*
 
@@ -105,7 +105,7 @@ I changed three things:
 
 Colab's free GPU time ran out, so I moved to Kaggle's free T4. Seven and a half hours later it scored **6 of 20**.
 
-![The second VLA failing on a new scenario](media/vla2_fail.gif)
+![The second VLA failing in a new scenario](media/vla2_fail.gif)
 
 Better, but still poor. The aim test explained it again:
 
