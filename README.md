@@ -58,7 +58,7 @@ Every step, from training the teacher to running the VLA live, is in the [setup 
 | `tests` | Automated checks |
 | `assets/menagerie` | Robot models |
 
-The trained models and recorded demos are too large for this repository.
+The 3,900 recorded demos are on Hugging Face: [sarathkumar-sk/ur5e-color-sort](https://huggingface.co/datasets/sarathkumar-sk/ur5e-color-sort). The trained models are too large for this repository.
 
 ## Credits
 

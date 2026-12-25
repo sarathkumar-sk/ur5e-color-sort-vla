@@ -120,7 +120,7 @@ It was excellent on scenarios it had seen and poor on new ones. **It had memoris
 
 ## Step 6: the third VLA. 18 out of 20
 
-The answer was more scenarios. I recorded 3,000 more demos on my PC, which made **3,900 demos and 86,492 recorded moments**.
+The answer was more scenarios. I recorded 3,000 more demos on my PC, which made **3,900 demos and 86,492 recorded moments**. The full dataset is [public on Hugging Face](https://huggingface.co/datasets/sarathkumar-sk/ur5e-color-sort).
 
 That had its own problems:
 
