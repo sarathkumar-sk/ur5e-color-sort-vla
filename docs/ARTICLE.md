@@ -1,4 +1,6 @@
-# Teaching a robot arm to sort cubes from a sentence: every failure on the way from 0 to 18 out of 20
+# My Robot Scored Zero. Then It Learned to Look.
+
+**How a simulated robot arm went from 0 of 5 to 18 of 20 tables, sorting cubes from a sentence, and every failure in between**
 
 ![The final model sorting a cube on a table it had never seen](media/vla3_success.gif)
 
