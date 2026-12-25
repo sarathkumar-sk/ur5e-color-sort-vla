@@ -1,21 +1,21 @@
 # See, Read, Act: Teaching a Robot Arm to Sort Coloured Cubes into the Right Bins
 
-**How reinforcement learning, a vision-language-action model and three rounds of training took a simulated UR5e from 0 of 5 to 18 of 20 unseen tables**
+**How reinforcement learning, a vision-language-action model and three rounds of training took a simulated UR5e from 0 of 5 to 18 of 20 unseen scenarios**
 
-![The final model sorting a cube on a table it had never seen](media/vla3_success.gif)
+![The final model sorting a cube on a scenario it had never seen](media/vla3_success.gif)
 
 *Left: the simulated robot. Right: what its wrist camera sees. The coloured boxes are drawn for viewers only. The model gets plain images.*
 
 I wanted to build a complete "physical AI" project: a robot arm that looks through a camera, reads a sentence such as "put the blue cube in the blue bin", and does it.
 
-The first model that used the cameras solved **0 of 5** tables. The third solved **18 of 20** tables it had never seen. This article covers everything in between, including what went wrong.
+The first model that used the cameras solved **0 of 5** scenarios. The third solved **18 of 20** scenarios it had never seen. This article covers everything in between, including what went wrong.
 
 Everything here runs in simulation. No real robot was used.
 
 ## The task
 
 - **Robot:** a UR5e arm with a Robotiq 2F-85 gripper and an Intel RealSense D435i camera on the wrist, simulated in MuJoCo.
-- **Table:** a red, a green and a blue cube, plus three matching bins. The cubes move and the bins swap places every time.
+- **Table:** a red, a green and a blue cube, plus three matching bins. The cubes move and the bins swap places every time. Each new arrangement is one **scenario**.
 - **Instruction:** one sentence naming one cube.
 - **Success:** the right cube is in the matching bin, released and at rest, within 20 simulated seconds. A cube in the wrong bin counts as a colour error.
 
@@ -32,7 +32,7 @@ The teacher learns *how to move*. The student learns *how to see and understand*
 
 ## Step 1: prove the task is possible
 
-Before any learning, I used a fixed controller with exact positions: hover, go down, close, lift, carry, release. It solved **200 of 200** tables.
+Before any learning, I used a fixed controller with exact positions: hover, go down, close, lift, carry, release. It solved **200 of 200** scenarios.
 
 ![The fixed controller placing a cube](media/scripted.gif)
 
@@ -57,11 +57,11 @@ For the first four checks the success rate was exactly zero. It is tempting to c
 
 It then went from 12% at 60,000 steps to 88% at 80,000, and reached 50 of 50 at 140,000 steps, after about 36 minutes.
 
-![The same table after 0, 60,000 and 140,000 training steps](media/rl_learning.gif)
+![The same scenario after 0, 60,000 and 140,000 training steps](media/rl_learning.gif)
 
-*The same table after 0, 60,000 and 140,000 steps.*
+*The same scenario after 0, 60,000 and 140,000 steps.*
 
-I stopped there, froze that version and tested it on 200 new tables: **198 of 200 (99%)**. A typical attempt took 2.2 simulated seconds, faster than the 3.1 seconds of the fixed controller that gave it its examples.
+I stopped there, froze that version and tested it on 200 new scenarios: **198 of 200 (99%)**. A typical attempt took 2.2 simulated seconds, faster than the 3.1 seconds of the fixed controller that gave it its examples.
 
 One of the two failures:
 
@@ -91,7 +91,7 @@ The training ran without errors and the loss fell nicely. Then I tested it: **0 
 
 It had learned the *routine*: reach down, close, move to the bins. It just did that in the wrong place, and carried nothing.
 
-To understand why, I measured its **aim**: from its first look at a new table, how far from the cube would it close the gripper? The teacher is off by about 1 cm. This model was off by **11.2 cm**, and it aimed at the right colour about as often as guessing. It was hardly using its eyes.
+To understand why, I measured its **aim**: from its first look at a new scenario, how far from the cube would it close the gripper? The teacher is off by about 1 cm. This model was off by **11.2 cm**, and it aimed at the right colour about as often as guessing. It was hardly using its eyes.
 
 **Lesson 1: a falling loss doesn't mean the robot works.** It only means the model copies the recordings better.
 
@@ -105,22 +105,22 @@ I changed three things:
 
 Colab's free GPU time ran out, so I moved to Kaggle's free T4. Seven and a half hours later it scored **6 of 20**.
 
-![The second VLA failing on a new table](media/vla2_fail.gif)
+![The second VLA failing on a new scenario](media/vla2_fail.gif)
 
 Better, but still poor. The aim test explained it again:
 
-| | New tables | Tables from its training |
+| | New scenarios | Scenarios from its training |
 |---|---|---|
 | Typical aim miss | 8.6 cm | **1.7 cm** |
 | Aims at the right colour | 15 of 30 | **12 of 12** |
 
-It was excellent on tables it had seen and poor on new ones. **It had memorised its 900 demos instead of learning to look.**
+It was excellent on scenarios it had seen and poor on new ones. **It had memorised its 900 demos instead of learning to look.**
 
 **Lesson 2: test on training data as well as new data.** The gap between the two tells you what to fix. A model that is bad at both needs better training. A model that is only bad on new data needs more variety.
 
 ## Step 6: the third VLA. 18 out of 20
 
-The answer was more tables. I recorded 3,000 more demos on my PC, which made **3,900 demos and 86,492 recorded moments**.
+The answer was more scenarios. I recorded 3,000 more demos on my PC, which made **3,900 demos and 86,492 recorded moments**.
 
 That had its own problems:
 
@@ -141,26 +141,26 @@ The training took about nine and a half hours. This time I also changed **how of
 
 Both changes helped. More demos took it from 6 to 11, and looking more often took it from 11 to 18.
 
-![The same table with all three versions](media/three_vlas.gif)
+![The same scenario with all three versions](media/three_vlas.gif)
 
-*The same table with all three versions. The third looks every 3 moves, the others every 10.*
+*The same scenario with all three versions. The third looks every 3 moves, the others every 10.*
 
 ![The third VLA improving during its training](media/vla3_progress.gif)
 
-*One table after 0, 5,900, 11,800, 17,700 and 23,600 training steps.*
+*One scenario after 0, 5,900, 11,800, 17,700 and 23,600 training steps.*
 
-**Lesson 3: let the robot look again.** The model's first aim on a new table is still 3.9 cm off, more than the cube's own radius. It succeeds because it corrects itself on the way. No retraining was needed for that, only one setting.
+**Lesson 3: let the robot look again.** The model's first aim on a new scenario is still 3.9 cm off, more than the cube's own radius. It succeeds because it corrects itself on the way. No retraining was needed for that, only one setting.
 
 ## What still goes wrong
 
-![A table the third VLA still fails](media/vla3_fail.gif)
+![A scenario the third VLA still fails](media/vla3_fail.gif)
 
-It failed 2 of the 20 tables, with one colour error.
+It failed 2 of the 20 scenarios, with one colour error.
 
 The limits, plainly:
 
-- **20 tables is a small test.** The true success rate could be anywhere from about 70% to 97%.
-- **I chose "every 3 moves" after comparing both settings on the same 20 tables.** A final test on 100 completely new tables, with new wordings, changed lighting and full three-cube sorting, is the next step.
+- **20 scenarios is a small test.** The true success rate could be anywhere from about 70% to 97%.
+- **I chose "every 3 moves" after comparing both settings on the same 20 scenarios.** A final test on 100 completely new scenarios, with new wordings, changed lighting and full three-cube sorting, is the next step.
 - **It is only a simulation**, with three colours and one shape.
 
 <!-- FINAL TEST RESULTS GO HERE -->
@@ -169,11 +169,11 @@ The limits, plainly:
 
 **My own idea: put the camera on its own arm.** Today the RealSense sits on the gripper, so it moves whenever the gripper moves. Close to the cube, it loses sight of the bins, and the fingers can block part of the view. I would mount it on a separate, arm-like structure beside the robot. It could then keep the cube, the gripper and the bin in view at the same time, and move to a better angle when something is in the way.
 
-I haven't tested this yet, so it is a hypothesis. The costs are extra hardware, a more careful calibration between camera and robot, and new demos for the new viewpoint. The setup already has a fixed camera above the table, so the fair experiment compares three versions on the same tables: wrist camera, separate camera arm, and both.
+I haven't tested this yet, so it is a hypothesis. The costs are extra hardware, a more careful calibration between camera and robot, and new demos for the new viewpoint. The setup already has a fixed camera above the table, so the fair experiment compares three versions on the same scenarios: wrist camera, separate camera arm, and both.
 
 Other steps I would try:
 
-- **More variety:** more tables, more shapes, and distracting objects.
+- **More variety:** more scenarios, more shapes, and distracting objects.
 - **Learn from its own mistakes:** let the VLA drive, and record the teacher's corrections where it goes wrong.
 - **Use depth:** the RealSense measures distance, but SmolVLA only takes colour images.
 - **Reinforcement learning on the VLA itself**, starting from this model.
@@ -184,7 +184,7 @@ Other steps I would try:
 1. **Prove the task is solvable** before you train anything.
 2. **Measure one simple thing**, like aim in centimetres. It explained every failure that the success rate couldn't.
 3. **Don't trust the loss.** Watch the robot.
-4. **Compare training tables with new tables** to tell memorising from learning.
+4. **Compare training scenarios with new scenarios** to tell memorising from learning.
 5. **Try cheap changes first.** Looking more often cost nothing and took it from 11 to 18.
 6. **You can do this for free.** A normal PC, plus the free GPUs on Colab and Kaggle, was enough.
 
@@ -197,10 +197,10 @@ Successes and failures from every stage are in [`docs/media/videos`](media/video
 | `01` | Fixed controller |
 | `02` to `04` | RL teacher: learning, a success, a failure, and the camera view |
 | `05` | First VLA, 5 failures |
-| `06`, `07` | Second VLA: six test tables and one live failure |
+| `06`, `07` | Second VLA: six test scenarios and one live failure |
 | `09` | Third VLA improving during training |
-| `10` | Third VLA on six test tables |
-| `11` | Third VLA live on four more new tables, all four solved |
-| `12` | The same table with all three versions |
+| `10` | Third VLA on six test scenarios |
+| `11` | Third VLA live on four more new scenarios, all four solved |
+| `12` | The same scenario with all three versions |
 
 **Tools:** MuJoCo, MuJoCo Menagerie, Gymnasium, Stable-Baselines3, PyTorch, LeRobot, SmolVLA, Google Colab and Kaggle.
