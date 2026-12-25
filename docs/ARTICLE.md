@@ -235,6 +235,8 @@ Other steps I would try:
 6. **Test the whole job.** One cube worked 87% of the time. Three in a row worked 4% of the time.
 7. **You can do this for free.** A normal PC, plus the free GPUs on Colab and Kaggle, was enough.
 
+The trained model is public as well, so you can run it yourself: [sarathkumar-sk/smolvla-ur5e-color-sort](https://huggingface.co/sarathkumar-sk/smolvla-ur5e-color-sort).
+
 ## All the videos
 
 Successes and failures from every stage are in [`docs/media/videos`](media/videos).
@@ -252,7 +254,5 @@ Successes and failures from every stage are in [`docs/media/videos`](media/video
 | `13` | Final test: two failed three-cube sorts |
 | `14` | Final test: new sentences, a success and a wrong colour |
 | `15`, `16` | Final test: a familiar-sentence failure and a changed-lighting success |
-
-The trained model is public as well, so you can run it yourself: [sarathkumar-sk/smolvla-ur5e-color-sort](https://huggingface.co/sarathkumar-sk/smolvla-ur5e-color-sort).
 
 **Tools:** MuJoCo, MuJoCo Menagerie, Gymnasium, Stable-Baselines3, PyTorch, LeRobot, SmolVLA, Google Colab and Kaggle.
