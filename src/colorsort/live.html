@@ -1,0 +1,47 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>RL teacher training</title>
+<style>
+:root{--bg:#f7f7f7;--card:#ffffff;--ink:#191919;--mut:#666666;--grid:#e7e7e7;--s1:#257de0;--s2:#f47230}
+@media(prefers-color-scheme:dark){:root{--bg:#101010;--card:#191919;--ink:#efefef;--mut:#9c9c9c;--grid:#303030;--s1:#338ced;--s2:#e76624}}
+*{box-sizing:border-box}body{margin:0;padding:20px;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif}
+main{max-width:1040px;margin:auto}h1{font-size:21px;margin:0}h2{font-size:15px;margin:0 0 8px}p{margin:4px 0;color:var(--mut)}
+.bar{height:6px;background:var(--grid);border-radius:3px;margin:12px 0 16px}.bar i{display:block;height:100%;width:0;background:var(--s1);border-radius:3px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:16px}
+section{background:var(--card);border:1px solid var(--grid);border-radius:8px;padding:14px;min-width:0}
+video{width:100%;border-radius:4px;display:block;background:#000;aspect-ratio:1}input{width:100%;margin:10px 0 0}
+svg{width:100%;display:block}svg text{fill:var(--mut);font-size:12px}.k span{margin-right:16px;color:var(--mut)}
+.k b{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin-top:10px}td,th{text-align:right;padding:4px 6px;border-top:1px solid var(--grid);font-weight:400}th{color:var(--mut)}
+.scroll{max-height:220px;overflow:auto}#tip{min-height:22px}
+</style><main>
+<h1>RL teacher training</h1><p id="sum">Waiting for the first reading…</p><div class="bar"><i id="bar"></i></div>
+<div class="g"><section><h2>What the arm does now</h2><video id="v" muted autoplay loop playsinline controls></video>
+<input id="r" type="range" min="0" max="0" value="0" aria-label="Choose a training snapshot"><p id="cap"></p>
+<p>Same table layout every time, played at double speed. Drag the slider to go back to earlier training.</p></section>
+<section><h2>Placed correctly, out of 50 test layouts</h2><div class="k gr"><span><b style="background:var(--s1)"></b>Placed correctly</span><span><b style="background:var(--s2)"></b>Grasped the cube</span></div>
+<svg id="c" style="max-width:100%" viewBox="0 0 480 276" role="img" aria-label="Success and grasp rate against training steps"></svg><p id="tip"></p>
+<div class="scroll"><table><thead><tr><th>Steps</th><th class="gr">Grasped</th><th>Placed</th><th>Colour errors</th></tr></thead><tbody id="t"></tbody></table></div></section></div></main>
+<script>
+const $=i=>document.getElementById(i),L=44,R=456,T=12,B=238;let clips=[],follow=true,shown='';
+const pc=x=>Math.round(x*100)+'%',k=n=>n?n/1000+'k':'0';
+function show(i){const c=clips[i];if(!c)return;$('cap').textContent=c.steps.toLocaleString()+' steps: '+c.result;
+ if(shown!==c.file){shown=c.file;$('v').src=c.file;$('v').play().catch(()=>{})}}
+$('r').oninput=e=>{follow=+e.target.value===clips.length-1;show(+e.target.value)};
+function draw(d){const G=d.rows.some(r=>r.grasped!=null),S=G?[['grasped','--s2'],['success','--s1']]:[['success','--s1']];document.querySelectorAll('.gr').forEach(e=>e.hidden=!G);const X=s=>L+(R-L)*s/d.total,Y=v=>B-(B-T)*v;let h='';
+ for(const v of[0,.25,.5,.75,1])h+=`<line x1="${L}" x2="${R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${pc(v)}</text>`;
+ h+=`<line x1="${L}" x2="${R}" y1="${Y(.9)}" y2="${Y(.9)}" stroke="var(--mut)" stroke-dasharray="4 4"/><text x="${R}" y="${Y(.9)+14}" text-anchor="end">target 90%</text>`;
+ for(let i=0;i<=4;i++){const s=d.total*i/4;h+=`<text x="${X(s)}" y="${B+18}" text-anchor="middle">${k(s)}</text>`}
+ h+=`<text x="${(L+R)/2}" y="${B+32}" text-anchor="middle">training steps</text>`;
+ for(const[f,c]of S){h+=`<polyline fill="none" stroke="var(${c})" stroke-width="2" points="${d.rows.map(r=>X(r.steps)+','+Y(r[f])).join(' ')}"/>`;
+  const z=d.rows.at(-1);if(z)h+=`<circle cx="${X(z.steps)}" cy="${Y(z[f])}" r="4" fill="var(${c})" stroke="var(--card)" stroke-width="2"/>`}
+ h+=`<line id="x" y1="${T}" y2="${B}" stroke="var(--mut)" visibility="hidden"/>`;$('c').innerHTML=h;
+ $('c').onpointermove=e=>{if(!d.rows.length)return;const b=$('c').getBoundingClientRect(),s=((e.clientX-b.left)/b.width*480-L)/(R-L)*d.total;
+  const r=d.rows.reduce((a,q)=>Math.abs(q.steps-s)<Math.abs(a.steps-s)?q:a);$('x').setAttribute('x1',X(r.steps));$('x').setAttribute('x2',X(r.steps));$('x').setAttribute('visibility','visible');
+  $('tip').textContent=`${r.steps.toLocaleString()} steps: ${G?'grasped '+pc(r.grasped)+', ':''}placed correctly ${pc(r.success)}`};
+ $('c').onpointerleave=()=>{$('x').setAttribute('visibility','hidden');$('tip').textContent=''}}
+async function tick(){try{const d=await(await fetch('data.json',{cache:'no-store'})).json(),z=d.rows.at(-1);clips=d.clips;
+ $('r').max=Math.max(0,clips.length-1);if(follow){$('r').value=clips.length-1;show(clips.length-1)}
+ if(z){$('bar').style.width=pc(z.steps/d.total);$('sum').textContent=`${d.finished?'Finished. ':''}${z.steps.toLocaleString()} of ${d.total.toLocaleString()} steps. Placed correctly: ${pc(z.success)}.${z.grasped!=null?` Grasped: ${pc(z.grasped)}.`:''}`}
+ $('t').innerHTML=[...d.rows].reverse().map(r=>`<tr><td>${r.steps.toLocaleString()}</td>${r.grasped!=null?`<td>${pc(r.grasped)}</td>`:''}<td>${pc(r.success)}</td><td>${r.color_errors}</td></tr>`).join('');draw(d)}catch(e){console.error(e)}}
+tick();setInterval(tick,5000)
+</script></html>

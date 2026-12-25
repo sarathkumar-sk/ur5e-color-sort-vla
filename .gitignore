@@ -1,0 +1,12 @@
+.venv/
+.cache/
+runs/
+assets/menagerie_src/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+MUJOCO_LOG.TXT
+publish/
+docs/superpowers/
+notebooks/train_kaggle_results.ipynb
+.claude/

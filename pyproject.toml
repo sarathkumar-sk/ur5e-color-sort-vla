@@ -1,0 +1,31 @@
+[project]
+name = "colorsort"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+dependencies = ["mujoco", "gymnasium", "stable-baselines3", "torch", "numpy", "imageio[ffmpeg]", "pillow"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+vla = ["lerobot[dataset,smolvla]"]
+
+[build-system]
+requires = ["setuptools>=70"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+torchvision = { index = "pytorch-cpu" }
+
+[tool.setuptools.package-data]
+colorsort = ["*.html"]
