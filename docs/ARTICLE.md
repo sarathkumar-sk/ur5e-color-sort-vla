@@ -1,4 +1,4 @@
-# See, Read, Act: Teaching a Robot Arm to Follow Plain English
+# See, Read, Act: Teaching a Robot Arm to Sort Coloured Cubes into the Right Bins
 
 **How reinforcement learning, a vision-language-action model and three rounds of training took a simulated UR5e from 0 of 5 to 18 of 20 unseen tables**
 
