@@ -153,7 +153,7 @@ Both changes helped. More demos took it from 6 to 11, and looking more often too
 
 ## The final test: 87 out of 100
 
-Twenty scenarios is a small test, and I had picked "every 3 moves" using those same 20. So I ran a final test on 100 scenarios that no earlier test had used, in four ways:
+Twenty scenarios is a small test, and I had picked "every 3 moves" using those same 20. So I ran a final test on 100 scenarios that no earlier test had used, in several ways:
 
 ![Final test results](media/chart_final_test.png)
 
@@ -162,7 +162,8 @@ Twenty scenarios is a small test, and I had picked "every 3 moves" using those s
 | **Familiar sentences** | **87 of 100** | 79% to 92% | 4 |
 | **Changed lighting, shades and camera position** | **85 of 100** | 77% to 91% | 6 |
 | **Sentences it had never seen** | **76 of 100** | 67% to 83% | 15 |
-| **All three cubes in a row** | **4 of 100** | 2% to 10% | 17 |
+| **All three cubes in a row, first try** | **4 of 100** | 2% to 10% | 17 |
+| **All three cubes in a row, after the fix below** | **76 of 100** | 67% to 83% | 10 |
 
 My goal was 70% for a single cube, and all three single-cube tests passed it. Changed lighting made little difference.
 
@@ -174,14 +175,20 @@ New sentences, such as "could you put away the red cube", were harder. The scena
 
 The first cube went into its bin in 86 of 100 scenarios, about as often as in the single-cube test. Then the arm got lost. It starts the second job right above a bin, where its wrist camera can't see the next cube. I checked its training data: only 14 of the 3,900 demos start above a bin, so it had hardly ever practised this.
 
-The fix needs no training: **after each cube, the arm returns to its starting position.** I compared both ways on 6 other scenarios on my PC:
+### The fix: from 4 to 76
+
+The fix needs no training: **after each cube, the arm returns to its starting position.** After it helped in 5 of 6 trial scenarios on my PC, I repeated the full test on the same 100 scenarios:
 
 | Between cubes | All three sorted |
 |---|---|
-| Goes straight to the next cube | 0 of 6 |
-| **Returns to the start first** | **5 of 6** |
+| Goes straight to the next cube | 4 of 100 |
+| **Returns to the start first** | **76 of 100** |
 
-Six scenarios is only a first check. The full test on 100 is next.
+![The same scenario with the return to the start: all three cubes sorted](media/sort_success.gif)
+
+*The same scenario as above, now with the return to the start.*
+
+In the 24 failures, the first cube was usually the problem: 17 of them stopped there. Once the first cube was in its bin, the arm finished the whole job in 76 of 83 scenarios.
 
 **Lesson 4: a skill that works once may not work twice in a row.** Test the whole job, not only its parts.
 
@@ -207,7 +214,7 @@ The coloured boxes in my videos are not the model's detections. The simulator kn
 
 Its usual mistakes are missing the cube, or picking the wrong colour. The limits, plainly:
 
-- **It handles one cube at a time.** Sorting three in a row needs the fix above, which I have only checked on 6 scenarios so far.
+- **The return to the start is a fixed movement I programmed.** The VLA didn't learn it. With more demos that start above the bins, it might not need it.
 - **New sentences are harder** than the ones it was trained on.
 - **It is only a simulation**, with three colours and one shape.
 
@@ -232,7 +239,7 @@ Other steps I would try:
 3. **Don't trust the loss.** Watch the robot.
 4. **Compare training scenarios with new scenarios** to tell memorising from learning.
 5. **Try cheap changes first.** Looking more often cost nothing and took it from 11 to 18.
-6. **Test the whole job.** One cube worked 87% of the time. Three in a row worked 4% of the time.
+6. **Test the whole job.** One cube worked 87% of the time, but three in a row only 4%, until one small change made it 76%.
 7. **You can do this for free.** A normal PC, plus the free GPUs on Colab and Kaggle, was enough.
 
 The trained model is public as well, so you can run it yourself: [sarathkumar-sk/smolvla-ur5e-color-sort](https://huggingface.co/sarathkumar-sk/smolvla-ur5e-color-sort).
@@ -254,5 +261,6 @@ Successes and failures from every stage are in [`docs/media/videos`](media/video
 | `13` | Final test: two failed three-cube sorts |
 | `14` | Final test: new sentences, a success and a wrong colour |
 | `15`, `16` | Final test: a familiar-sentence failure and a changed-lighting success |
+| `17` | Final test: three cubes in a row after the fix, all sorted |
 
 **Tools:** MuJoCo, MuJoCo Menagerie, Gymnasium, Stable-Baselines3, PyTorch, LeRobot, SmolVLA, Google Colab and Kaggle.

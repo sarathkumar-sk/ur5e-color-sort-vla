@@ -18,11 +18,13 @@ All results are in simulation, on scenarios never used in training.
 | VLA 2, 900 demos | Images and a sentence | 6 of 20 |
 | **VLA 3, 3,900 demos** | Images and a sentence | **87 of 100** (95% interval: 79% to 92%) |
 
-VLA 3 looks again every 3 moves. In the final test it faced the same 100 new scenarios in four ways:
+VLA 3 looks again every 3 moves. In the final test it faced the same 100 new scenarios in several ways:
 
 ![Final test results](docs/media/chart_final_test.png)
 
-Three cubes in a row failed because the arm started its next job above a bin, where it can't see the next cube. Returning to the start after each cube solved 5 of 6 scenarios in a first check, against 0 of 6 without it. A test on 100 is next.
+Three cubes in a row first failed because the arm started its next job above a bin, where it can't see the next cube. Returning to the start after each cube took it from 4 to **76 of 100**, with no extra training.
+
+![Sorting all three cubes](docs/media/sort_success.gif)
 
 ## How it works
 

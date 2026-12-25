@@ -377,8 +377,9 @@ The choice of 3 moves was made after seeing both settings on the same 20 tables.
 | Changed lighting | 85 of 100 | 77% to 91% | 6 |
 | New sentences | 76 of 100 | 67% to 83% | 15 |
 | Three cubes in a row, no return to the start | 4 of 100 | 2% to 10% | 17 |
+| Three cubes in a row, returning to the start | 76 of 100 | 67% to 83% | 10 |
 
-In the three-cube test, the first cube was placed 86 times. The arm then starts above a bin, where it can't see the next cube. `colorsort.vla --sort` now returns to the start after each cube. A first check gave 5 of 6, against 0 of 6 without it (60 moves per cube instead of 200).
+In the first three-cube test, the first cube was placed 86 times. The arm then starts above a bin, where it can't see the next cube. `colorsort.vla --sort` now returns to the start after each cube. This is a fixed movement, not a learned one. It raised the score from 4 to 76 on the same 100 layouts.
 
 ## 12. How results are measured
 
@@ -412,7 +413,7 @@ In the three-cube test, the first cube was placed 86 times. The arm then starts 
 | Demonstrations | Done, 3,900 episodes |
 | VLA training | Done |
 | Final 100-layout tests | Done, 87 of 100 for one cube |
-| Three-cube sort with return to the start | 5 of 6 in a first check, 100-layout test next |
+| Three-cube sort with return to the start | Done, 76 of 100 |
 
 ## 15. Glossary
 
