@@ -25,6 +25,13 @@ Close browsers and other heavy programs before training.
 
 ## Step 1. Install everything
 
+Download the project, then stay in its folder:
+
+```powershell
+git clone https://github.com/sarathkumar-sk/ur5e-color-sort-vla.git
+cd ur5e-color-sort-vla
+```
+
 Open PowerShell in the project folder. The first line keeps all downloads on D:. Run it in every new window.
 
 ```powershell

@@ -34,19 +34,83 @@ MuJoCo scene ──> fixed controller ──> RL teacher ──> demonstrations 
 - **Teacher:** SAC from Stable-Baselines3, trained on a 4-core PC in about 36 minutes
 - **Student:** SmolVLA (450M parameters), fine-tuned with LeRobot on free Colab and Kaggle GPUs
 
-## Quick start (Windows, PowerShell)
+## Run it yourself
 
-Needs [uv](https://docs.astral.sh/uv/).
+Tested on Windows 11 with 16 GB of memory and no NVIDIA GPU. You need [Git](https://git-scm.com/), [uv](https://docs.astral.sh/uv/) and about 10 GB of free space.
+
+### 1. Install
+
+In PowerShell:
 
 ```powershell
+git clone https://github.com/sarathkumar-sk/ur5e-color-sort-vla.git
+cd ur5e-color-sort-vla
 . .\env.ps1
 uv venv --python 3.12 .venv
 uv sync --extra dev --extra vla
-python -m pytest -q
-python -m colorsort.evaluate scripted -n 20 --videos 1 --out scripted
 ```
 
-Every step, from training the teacher to running the VLA live, is in the [setup guide](docs/SETUP_GUIDE.md). The [project notes](docs/PROJECT_NOTES.md) explain the control, the reward and the design choices.
+Run `. .\env.ps1` again in every new PowerShell window. If Windows blocks it, first run `Set-ExecutionPolicy -Scope Process Bypass`.
+
+### 2. Check that it works
+
+```powershell
+python -m colorsort.evaluate scripted -n 5 --videos 1 --out scripted
+```
+
+The fixed controller should solve 5 of 5. The video is saved in `runs/scripted`.
+
+### 3. Watch the trained RL teacher live
+
+The trained teacher is included, so this works straight away:
+
+```powershell
+python -m colorsort.watch --policy models/teacher.zip --episodes 5
+```
+
+A MuJoCo window opens. Drag to rotate, scroll to zoom, close it to stop. To measure its success rate:
+
+```powershell
+python -m colorsort.evaluate models/teacher.zip -n 200 --videos 3 --out teacher_test
+```
+
+### 4. Train your own RL teacher
+
+```powershell
+python -m colorsort.train_rl --steps 400000 --out teacher
+```
+
+It stayed at 0% until 40,000 steps in our run, then reached 100% of its 50 check scenarios after about 36 minutes. You can stop it with Ctrl+C once it stays above 95%. The best version is `runs/teacher/best.zip`.
+
+### 5. Get the demonstrations
+
+Download our 3,900 demos (586 MB):
+
+```powershell
+hf download sarathkumar-sk/ur5e-color-sort --repo-type dataset --local-dir runs/dataset_v3
+```
+
+Or record your own:
+
+```powershell
+python -m colorsort.record --teacher models/teacher.zip --episodes 300
+```
+
+### 6. Train the VLA
+
+This needs an NVIDIA GPU. We used the free ones on Colab and Kaggle, with the notebooks in `notebooks`. Follow steps 7 and 8 of the [setup guide](docs/SETUP_GUIDE.md).
+
+### 7. Run the VLA live
+
+Replace `PATH_TO_MODEL` with the folder of a trained model:
+
+```powershell
+python -m colorsort.watch --vla PATH_TO_MODEL --every 3 --episodes 3
+```
+
+It works without a GPU, but needs about 4 GB of free memory and pauses for a few seconds each time it looks. The first run also downloads SmolVLA's base model (about 2 GB). Our trained VLA is not published yet.
+
+The [project notes](docs/PROJECT_NOTES.md) explain the control, the reward and the design choices.
 
 ## Folders
 
@@ -55,10 +119,11 @@ Every step, from training the teacher to running the VLA live, is in the [setup 
 | `src/colorsort` | Scene, control, RL training, recording, VLA and tests of each policy |
 | `notebooks` | VLA training and testing on Colab and Kaggle |
 | `docs` | Article, notes, setup guide, and videos in `docs/media/videos` |
+| `models` | The trained RL teacher |
 | `tests` | Automated checks |
 | `assets/menagerie` | Robot models |
 
-The 3,900 recorded demos are on Hugging Face: [sarathkumar-sk/ur5e-color-sort](https://huggingface.co/datasets/sarathkumar-sk/ur5e-color-sort). The trained models are too large for this repository.
+The 3,900 recorded demos are on Hugging Face: [sarathkumar-sk/ur5e-color-sort](https://huggingface.co/datasets/sarathkumar-sk/ur5e-color-sort). The trained VLA is too large for this repository.
 
 ## Credits
 
