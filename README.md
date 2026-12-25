@@ -104,13 +104,16 @@ This needs an NVIDIA GPU. We used the free ones on Colab and Kaggle, with the no
 
 ### 7. Run the VLA live
 
-Replace `PATH_TO_MODEL` with the folder of a trained model:
+Download our [trained VLA](https://huggingface.co/sarathkumar-sk/smolvla-ur5e-color-sort) (about 900 MB), then watch it work:
 
 ```powershell
-python -m colorsort.watch --vla PATH_TO_MODEL --every 3 --episodes 3
+hf download sarathkumar-sk/smolvla-ur5e-color-sort --local-dir runs/vla
+python -m colorsort.watch --vla runs/vla --every 3 --episodes 3
 ```
 
-It works without a GPU, but needs about 4 GB of free memory and pauses for a few seconds each time it looks. The first run also downloads SmolVLA's base model (about 2 GB). Our trained VLA is not published yet.
+To run your own model, use its folder instead of `runs/vla`.
+
+It works without a GPU, but needs about 4 GB of free memory and pauses for a few seconds each time it looks. The first run also downloads SmolVLA's base model (about 2 GB).
 
 The [project notes](docs/PROJECT_NOTES.md) explain the control, the reward and the design choices.
 
@@ -125,7 +128,7 @@ The [project notes](docs/PROJECT_NOTES.md) explain the control, the reward and t
 | `tests` | Automated checks |
 | `assets/menagerie` | Robot models |
 
-The 3,900 recorded demos are on Hugging Face: [sarathkumar-sk/ur5e-color-sort](https://huggingface.co/datasets/sarathkumar-sk/ur5e-color-sort). The trained VLA is too large for this repository.
+The 3,900 recorded demos are on Hugging Face: [sarathkumar-sk/ur5e-color-sort](https://huggingface.co/datasets/sarathkumar-sk/ur5e-color-sort). The trained VLA is there too: [sarathkumar-sk/smolvla-ur5e-color-sort](https://huggingface.co/sarathkumar-sk/smolvla-ur5e-color-sort).
 
 ## Credits
 

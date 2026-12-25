@@ -253,4 +253,6 @@ Successes and failures from every stage are in [`docs/media/videos`](media/video
 | `14` | Final test: new sentences, a success and a wrong colour |
 | `15`, `16` | Final test: a familiar-sentence failure and a changed-lighting success |
 
+The trained model is public as well, so you can run it yourself: [sarathkumar-sk/smolvla-ur5e-color-sort](https://huggingface.co/sarathkumar-sk/smolvla-ur5e-color-sort).
+
 **Tools:** MuJoCo, MuJoCo Menagerie, Gymnasium, Stable-Baselines3, PyTorch, LeRobot, SmolVLA, Google Colab and Kaggle.
