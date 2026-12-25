@@ -54,11 +54,27 @@ class VLAPolicy:
         return self.queue.pop(0)
 
 
-def sort_table(policy, env, seed, video=None):
-    """Three instructions in a row on one table. Stops at the first cube that goes wrong."""
+def go_home(env, on_step=None):
+    """A fixed move back to the starting pose: straight up, then across. Uses only the arm's own position."""
+    for _ in range(40):
+        gap = C.HOME_TCP - env.tcp()
+        if np.linalg.norm(gap) < 0.01 and abs(env.ctrl.yaw_actual()) < 0.05:
+            return
+        if gap[2] > 0.03:
+            gap[:2] = 0
+        if on_step:
+            on_step()
+        env.step(np.clip([*gap / C.STEP_POS, -env.ctrl.yaw_actual() / C.STEP_YAW, -1], -1, 1))
+
+
+def sort_table(policy, env, seed, video=None, home=True):
+    """Three instructions in a row on one table. Stops at the first cube that goes wrong.
+    home: return to the starting pose between cubes, where the VLA's training episodes begin."""
     env.reset(seed=seed, options={"target": C.COLORS[0], "prefilled": []})
     frames, placed, info = [], 0, {}
     for c in C.COLORS:
+        if home and placed:
+            go_home(env, (lambda: frames.append(two_views(env, "returning to start"))) if video else None)
         env.start_next(c)
         done = False
         while not done:
@@ -96,6 +112,7 @@ def main():
     p.add_argument("--held-out", action="store_true", help="use wordings never seen in training")
     p.add_argument("--visuals", action="store_true", help="random lighting and shades")
     p.add_argument("--sort", action="store_true", help="sort all three cubes on every table")
+    p.add_argument("--no-home", action="store_true", help="with --sort: go straight from one cube to the next")
     p.add_argument("--videos", type=int, default=0)
     p.add_argument("--every", type=int, default=10, help="moves made before looking again")
     p.add_argument("--out", required=True)
@@ -107,7 +124,7 @@ def main():
     run, summary = (sort_table, summarize_sorts) if a.sort else (run_episode, summarize)
     for i in range(a.n):
         video = str(out / f"seed{a.seed0 + i}.mp4") if i < a.videos else None
-        eps.append(run(policy, env, a.seed0 + i, video=video))
+        eps.append(run(policy, env, a.seed0 + i, video=video, **(dict(home=not a.no_home) if a.sort else {})))
         res = summary(eps)
         (out / "eval.json").write_text(json.dumps(res, indent=1))
         (out / "episodes.json").write_text(json.dumps(eps, indent=1))
