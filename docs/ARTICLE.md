@@ -151,6 +151,22 @@ Both changes helped. More demos took it from 6 to 11, and looking more often too
 
 **Lesson 3: let the robot look again.** The model's first aim on a new scenario is still 3.9 cm off, more than the cube's own radius. It succeeds because it corrects itself on the way. No retraining was needed for that, only one setting.
 
+## How it knows which cube is red
+
+There is no separate colour detector in this project: no YOLO and no OpenCV colour filter. **The trained VLA (SmolVLA) learned to tell the colours apart by itself**, from the demonstrations.
+
+It starts from a model that was already trained on general images and text. Its vision part, SigLIP, looks at the two camera images, and its language part reads the sentence. During training it saw 1,300 demos for each colour, and learned to connect the word "red" with the red cube and the red bin. Nobody gave it colour labels, boxes or cube positions.
+
+I could watch this skill appear by counting how often its first aim on a new scenario was closest to the right cube. Guessing would give about 10 of 30:
+
+| Version | Demos | Aims at the right colour |
+|---|---|---|
+| VLA 1 | 300 | 11 of 30 |
+| VLA 2 | 900 | 15 of 30 |
+| **VLA 3** | **3,900** | **28 of 30** |
+
+The coloured boxes in my videos are not the model's detections. The simulator knows which pixels belong to each cube, and I used that to draw the boxes for viewers. The model never sees them.
+
 ## What still goes wrong
 
 ![A scenario the third VLA still fails](media/vla3_fail.gif)
