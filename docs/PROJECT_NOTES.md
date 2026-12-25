@@ -363,10 +363,22 @@ Code: `vla.py`, `train_vla.py`, `aim.py`, and the notebooks.
 | Aims at the right colour | 11 of 30 | 15 of 30 | 28 of 30 |
 | Solved, looking every 10 moves | 0 of 5 | 6 of 20 | 11 of 20 |
 | **Solved, looking every 3 moves** | not tested | not tested | **18 of 20** |
+| **Final test, 100 new layouts** | not tested | not tested | **87 of 100** |
 
 The aim numbers were measured on Kaggle with the same 30 tables. VLA 2 missed by only 1.7 cm on tables from its training, which showed it had memorised them.
 
 The choice of 3 moves was made after seeing both settings on the same 20 tables. The final 100-layout test therefore uses tables that no earlier test has used.
+
+### Final test of VLA 3
+
+| Test | Solved | 95% interval | Colour errors |
+|---|---|---|---|
+| Familiar sentences | 87 of 100 | 79% to 92% | 4 |
+| Changed lighting | 85 of 100 | 77% to 91% | 6 |
+| New sentences | 76 of 100 | 67% to 83% | 15 |
+| Three cubes in a row, no return to the start | 4 of 100 | 2% to 10% | 17 |
+
+In the three-cube test, the first cube was placed 86 times. The arm then starts above a bin, where it can't see the next cube. `colorsort.vla --sort` now returns to the start after each cube. A first check gave 5 of 6, against 0 of 6 without it (60 moves per cube instead of 200).
 
 ## 12. How results are measured
 
@@ -398,8 +410,9 @@ The choice of 3 moves was made after seeing both settings on the same 20 tables.
 | Hand-written controller | Done, 200 of 200 |
 | RL teacher | Done, 198 of 200 |
 | Demonstrations | Done, 3,900 episodes |
-| VLA training | Done, 18 of 20 on new layouts |
-| Final 100-layout tests | Ready to run |
+| VLA training | Done |
+| Final 100-layout tests | Done, 87 of 100 for one cube |
+| Three-cube sort with return to the start | 5 of 6 in a first check, 100-layout test next |
 
 ## 15. Glossary
 

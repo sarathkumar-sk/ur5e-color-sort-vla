@@ -16,11 +16,13 @@ All results are in simulation, on scenarios never used in training.
 | RL teacher (SAC) | Exact positions | 198 of 200 |
 | VLA 1, 300 demos | Images and a sentence | 0 of 5 |
 | VLA 2, 900 demos | Images and a sentence | 6 of 20 |
-| **VLA 3, 3,900 demos** | Images and a sentence | **18 of 20** (95% interval: 70% to 97%) |
+| **VLA 3, 3,900 demos** | Images and a sentence | **87 of 100** (95% interval: 79% to 92%) |
 
-VLA 3 looks again every 3 moves. With the 10 moves used by the earlier versions, it solved 11 of 20. A final test on 100 new scenarios is still to come.
+VLA 3 looks again every 3 moves. In the final test it faced the same 100 new scenarios in four ways:
 
-![Success of each VLA version](docs/media/chart_vla_success.png)
+![Final test results](docs/media/chart_final_test.png)
+
+Three cubes in a row failed because the arm started its next job above a bin, where it can't see the next cube. Returning to the start after each cube solved 5 of 6 scenarios in a first check, against 0 of 6 without it. A test on 100 is next.
 
 ## How it works
 

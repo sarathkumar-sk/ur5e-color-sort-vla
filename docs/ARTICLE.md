@@ -1,6 +1,6 @@
 # See, Read, Act: Teaching a Robot Arm to Sort Coloured Cubes with Imitation Learning
 
-**How reinforcement learning, a vision-language-action model and three rounds of training took a simulated UR5e from 0 of 5 to 18 of 20 unseen scenarios**
+**How reinforcement learning, a vision-language-action model and three rounds of training took a simulated UR5e from 0 of 5 to 87 of 100 unseen scenarios**
 
 ![The final model sorting a cube in a scenario it had never seen](media/vla3_success.gif)
 
@@ -8,7 +8,7 @@
 
 I wanted to build a complete "physical AI" project: a robot arm that looks through a camera, reads a sentence such as "put the blue cube in the blue bin", and does it.
 
-The first model that used the cameras solved **0 of 5** scenarios. The third solved **18 of 20** scenarios it had never seen. This article covers everything in between, including what went wrong.
+The first model that used the cameras solved **0 of 5** scenarios. The third solved **87 of 100** scenarios it had never seen. This article covers everything in between, including what went wrong.
 
 Everything here runs in simulation. No real robot was used.
 
@@ -151,6 +151,40 @@ Both changes helped. More demos took it from 6 to 11, and looking more often too
 
 **Lesson 3: let the robot look again.** The model's first aim on a new scenario is still 3.9 cm off, more than the cube's own radius. It succeeds because it corrects itself on the way. No retraining was needed for that, only one setting.
 
+## The final test: 87 out of 100
+
+Twenty scenarios is a small test, and I had picked "every 3 moves" using those same 20. So I ran a final test on 100 scenarios that no earlier test had used, in four ways:
+
+![Final test results](media/chart_final_test.png)
+
+| Test | Solved | 95% interval | Colour errors |
+|---|---|---|---|
+| **Familiar sentences** | **87 of 100** | 79% to 92% | 4 |
+| **Changed lighting, shades and camera position** | **85 of 100** | 77% to 91% | 6 |
+| **Sentences it had never seen** | **76 of 100** | 67% to 83% | 15 |
+| **All three cubes in a row** | **4 of 100** | 2% to 10% | 17 |
+
+My goal was 70% for a single cube, and all three single-cube tests passed it. Changed lighting made little difference.
+
+New sentences, such as "could you put away the red cube", were harder. The scenarios were the same, but colour errors rose from 4 to 15. So a new sentence sometimes makes it pick the wrong cube. More varied sentences in the demos should help.
+
+### Why three cubes in a row failed
+
+![The arm sorting the first cube, then getting lost above the bins](media/sort_fail.gif)
+
+The first cube went into its bin in 86 of 100 scenarios, about as often as in the single-cube test. Then the arm got lost. It starts the second job right above a bin, where its wrist camera can't see the next cube. I checked its training data: only 14 of the 3,900 demos start above a bin, so it had hardly ever practised this.
+
+The fix needs no training: **after each cube, the arm returns to its starting position.** I compared both ways on 6 other scenarios on my PC:
+
+| Between cubes | All three sorted |
+|---|---|
+| Goes straight to the next cube | 0 of 6 |
+| **Returns to the start first** | **5 of 6** |
+
+Six scenarios is only a first check. The full test on 100 is next.
+
+**Lesson 4: a skill that works once may not work twice in a row.** Test the whole job, not only its parts.
+
 ## How it knows which cube is red
 
 There is no separate colour detector in this project: no YOLO and no OpenCV colour filter. **The trained VLA (SmolVLA) learned to tell the colours apart by itself**, from the demonstrations.
@@ -171,15 +205,11 @@ The coloured boxes in my videos are not the model's detections. The simulator kn
 
 ![A scenario the third VLA still fails](media/vla3_fail.gif)
 
-It failed 2 of the 20 scenarios, with one colour error.
+Its usual mistakes are missing the cube, or picking the wrong colour. The limits, plainly:
 
-The limits, plainly:
-
-- **20 scenarios is a small test.** The true success rate could be anywhere from about 70% to 97%.
-- **I chose "every 3 moves" after comparing both settings on the same 20 scenarios.** A final test on 100 completely new scenarios, with new wordings, changed lighting and full three-cube sorting, is the next step.
+- **It handles one cube at a time.** Sorting three in a row needs the fix above, which I have only checked on 6 scenarios so far.
+- **New sentences are harder** than the ones it was trained on.
 - **It is only a simulation**, with three colours and one shape.
-
-<!-- FINAL TEST RESULTS GO HERE -->
 
 ## How to improve it
 
@@ -202,7 +232,8 @@ Other steps I would try:
 3. **Don't trust the loss.** Watch the robot.
 4. **Compare training scenarios with new scenarios** to tell memorising from learning.
 5. **Try cheap changes first.** Looking more often cost nothing and took it from 11 to 18.
-6. **You can do this for free.** A normal PC, plus the free GPUs on Colab and Kaggle, was enough.
+6. **Test the whole job.** One cube worked 87% of the time. Three in a row worked 4% of the time.
+7. **You can do this for free.** A normal PC, plus the free GPUs on Colab and Kaggle, was enough.
 
 ## All the videos
 
@@ -218,5 +249,8 @@ Successes and failures from every stage are in [`docs/media/videos`](media/video
 | `10` | Third VLA on six test scenarios |
 | `11` | Third VLA live on four more new scenarios, all four solved |
 | `12` | The same scenario with all three versions |
+| `13` | Final test: two failed three-cube sorts |
+| `14` | Final test: new sentences, a success and a wrong colour |
+| `15`, `16` | Final test: a familiar-sentence failure and a changed-lighting success |
 
 **Tools:** MuJoCo, MuJoCo Menagerie, Gymnasium, Stable-Baselines3, PyTorch, LeRobot, SmolVLA, Google Colab and Kaggle.
